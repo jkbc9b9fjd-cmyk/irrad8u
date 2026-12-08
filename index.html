@@ -68,6 +68,22 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
 .contact-box textarea{width:100%;padding:11px 14px;background:#fff;border:1px solid var(--rule);border-radius:2px;color:var(--ink);font-family:var(--sans);font-size:14px;outline:none;resize:vertical;min-height:90px;margin-bottom:14px}
 .contact-box textarea:focus{border-color:var(--green)}
 #c-error{font-size:11px;color:#8b2020;margin-top:8px;font-family:var(--mono)}
+/* SPONSOR BANNER */
+.ad-slot{margin:0 0 28px}
+#landing-screen .ad-slot{margin:28px 0 0}
+.ad-label{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.ad-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:16px 20px;border-radius:6px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:14px;line-height:1.5;transition:all .15s}
+.ad-arrow{flex-shrink:0;font-size:18px;opacity:.7}
+#landing-screen .ad-label{color:var(--ink-dim)}
+#landing-screen .ad-cta{background:var(--cream);border:1px solid var(--rule);color:var(--ink-mid)}
+#landing-screen .ad-cta strong{color:var(--ink)}
+#landing-screen .ad-cta:hover{border-color:var(--green)}
+#app .ad-label{color:#4a5568}
+#app .ad-cta{background:#151820;border:1px solid #252a3a;color:#a0aec0}
+#app .ad-cta strong{color:#e2e8f0}
+#app .ad-cta:hover{border-color:#4fd1c5}
+#locums-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center}
+#locums-modal.open{display:flex}
 @media(min-width:700px){
   .hero{height:42vw;max-height:420px}
   .landing-body{padding:0 48px 80px}
@@ -310,6 +326,7 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
       <button class="btn-submit" onclick="lDoGuest()">Start sample questions <span class="btn-submit-star">✦</span></button>
     </div>
     <div class="l-error" id="l-error"></div>
+    <div class="ad-slot" data-ad data-placement="landing"></div>
     <div class="landing-footer">
       <span class="footer-mono">Radiation Oncology</span>
       <span class="footer-mono" style="font-size:12px;font-weight:600;letter-spacing:.1em">IRRAD8U.COM</span>
@@ -338,6 +355,24 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
       <div class="l-field"><label>Message</label><textarea id="c-msg" placeholder="Your message..."></textarea></div>
       <button class="btn-submit" onclick="submitContact()">Send message <span class="btn-submit-star">✦</span></button>
       <div id="c-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCUMS MODAL -->
+<div id="locums-modal">
+  <div class="contact-box">
+    <button class="btn-close-modal" onclick="closeLocums()">&times;</button>
+    <div class="contact-box-title">Locums Coverage Request</div>
+    <div id="locums-success" style="display:none;padding:20px;background:rgba(30,61,47,.08);border-radius:2px;text-align:center;font-size:14px;color:var(--green)">Request sent. We will be in touch.</div>
+    <div id="locums-fields">
+      <div class="l-field"><label>Your name</label><input type="text" id="lm-name" placeholder="Dr. Smith"></div>
+      <div class="l-field"><label>Your email</label><input type="email" id="lm-email" placeholder="you@example.com"></div>
+      <div class="l-field"><label>Dates needed</label><input type="text" id="lm-dates" placeholder="e.g. Jul 8 to Jul 22"></div>
+      <div class="l-field"><label>Details (optional)</label><textarea id="lm-msg" placeholder="Practice setting, location, modalities..."></textarea></div>
+      <input type="text" id="lm-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <button class="btn-submit" id="lm-btn" onclick="submitLocums()">Send request <span class="btn-submit-star">&#10022;</span></button>
+      <div id="lm-error" style="font-size:11px;color:#8b2020;margin-top:8px;font-family:var(--mono)"></div>
     </div>
   </div>
 </div>
@@ -380,6 +415,7 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
       <div class="stat-card"><div class="stat-val" id="stat-accuracy">—</div><div class="stat-label">Overall accuracy</div></div>
       <div class="stat-card"><div class="stat-val" id="stat-sessions">0</div><div class="stat-label">Sessions completed</div></div>
     </div>
+    <div class="ad-slot" data-ad data-placement="dashboard"></div>
     <p class="section-title" style="margin-bottom:14px">Practice with instant explanations</p>
     <div class="start-options" id="start-options">
       <div class="start-card" onclick="startQuiz('all',10,'instant')"><div class="badge">10 Q</div><h3>Random 10</h3><p>Mixed categories, instant feedback</p></div>
@@ -564,6 +600,8 @@ function enterApp(user, guest=false) {
   document.getElementById('btn-logout').textContent = guest ? 'Back to homepage' : 'Log out';
   document.getElementById('nav-letsgo').style.display  = guest ? 'none' : '';
   document.getElementById('nav-history').style.display = guest ? 'none' : '';
+  const dashAd = document.querySelector('#page-dashboard .ad-slot');
+  if (dashAd) dashAd.style.display = guest ? 'none' : '';
   buildSetupOptions();
   if (guest) renderGuestDashboard();
   else {
@@ -574,6 +612,8 @@ function enterApp(user, guest=false) {
   }
   showPage('dashboard');
   showApp();
+  if (!guest) trackVisit('dashboard');
+  startAdObserver();
 }
 
 async function appLogout() {
@@ -1173,6 +1213,95 @@ function triggerWelcomeIconRain() {
   }, totalTime);
 }
 
+// ── SPONSOR BANNER ──
+const AD_ID = 'locums';
+const AD_HTML = '<div class="ad-label">Sponsored</div>' +
+  '<button class="ad-cta" type="button" onclick="adClick(this)">' +
+  '<span class="ad-text"><strong>Radiation Oncology locums are available.</strong> Click to book vacation coverage for you.</span>' +
+  '<span class="ad-arrow">&rarr;</span></button>';
+
+function adTrack(event, placement) {
+  const body = JSON.stringify({ event, placement, sponsor: AD_ID });
+  try {
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/adtrack', new Blob([body], { type: 'application/json' }));
+    else fetch('/api/adtrack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true });
+  } catch(e) {}
+}
+
+function trackVisit(p) {
+  let k = 'irrad8u_visit_' + p;
+  try {
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, '1');
+  } catch(e) {}
+  adTrack('visit', p);
+}
+
+function renderAds() {
+  document.querySelectorAll('[data-ad]').forEach(el => { el.innerHTML = AD_HTML; });
+}
+
+let adObserverStarted = false;
+function startAdObserver() {
+  if (adObserverStarted || !('IntersectionObserver' in window)) return;
+  adObserverStarted = true;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const p = e.target.dataset.placement;
+      const key = 'irrad8u_adview_' + AD_ID + '_' + p;
+      io.unobserve(e.target);
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch(err) {}
+      adTrack('view', p);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-ad]').forEach(el => io.observe(el));
+}
+
+function adClick(btn) {
+  const p = btn.closest('[data-ad]').dataset.placement;
+  adTrack('click', p);
+  openLocums(p);
+}
+
+let locumsPlacement = '';
+function openLocums(p) {
+  locumsPlacement = p;
+  document.getElementById('locums-modal').classList.add('open');
+}
+function closeLocums() { document.getElementById('locums-modal').classList.remove('open'); }
+
+async function submitLocums() {
+  const name = document.getElementById('lm-name').value.trim();
+  const email = document.getElementById('lm-email').value.trim();
+  const dates = document.getElementById('lm-dates').value.trim();
+  const message = document.getElementById('lm-msg').value.trim();
+  const website = document.getElementById('lm-website').value;
+  const err = document.getElementById('lm-error');
+  const btn = document.getElementById('lm-btn');
+  if (!name || !email) { err.textContent = 'Name and email are required.'; return; }
+  err.textContent = '';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/locums', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, dates, message, website, placement: locumsPlacement })
+    });
+    if (res.ok) {
+      document.getElementById('locums-fields').style.display = 'none';
+      document.getElementById('locums-success').style.display = 'block';
+      adTrack('lead', locumsPlacement);
+    } else err.textContent = 'Failed to send. Please try again.';
+  } catch(e) { err.textContent = 'Network error. Please try again.'; }
+  btn.disabled = false;
+}
+
+renderAds();
+
 // ── INIT ──
 (async function() {
   document.getElementById('loading-screen').style.display = 'none';
@@ -1194,6 +1323,10 @@ function triggerWelcomeIconRain() {
   }
 
   // No session — show landing
+  // Banner tracking for landing visitors
+  trackVisit('landing');
+  startAdObserver();
+
   // Populate landing page stats
   const countEl = document.getElementById('landing-q-count');
   const dateEl = document.getElementById('landing-date');

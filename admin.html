@@ -135,6 +135,7 @@ tbody td{padding:10px 14px;vertical-align:top;font-size:13px}
       <button class="tab active" onclick="showTab('questions')">Questions</button>
       <button class="tab" onclick="showTab('flags')">Flags <span id="flag-badge" style="display:none;background:#fc8181;color:#0d0f14;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px"></span></button>
       <button class="tab" onclick="showTab('feedback')">Feedback</button>
+      <button class="tab" onclick="showTab('ads')">Banner</button>
       <button class="tab" onclick="showTab('add')">Add Question</button>
     </div>
     <button class="btn-logout" onclick="doLogout()">Log out</button>
@@ -219,6 +220,32 @@ tbody td{padding:10px 14px;vertical-align:top;font-size:13px}
           </tr>
         </thead>
         <tbody id="fb-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BANNER STATS PAGE -->
+  <div class="page" id="tab-ads">
+    <div class="page-header">
+      <h2>Sponsor Banner Stats</h2>
+      <select id="ads-days" onchange="loadAds()" style="padding:8px 12px;background:#0d0f14;border:1px solid #252a3a;border-radius:6px;color:#e2e8f0;font-size:13px">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">Last year</option>
+      </select>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <table>
+        <thead><tr><th>Placement</th><th>Visits</th><th>Banner views</th><th>Clicks</th><th>Leads</th><th>View rate</th><th>CTR</th><th>Lead rate</th></tr></thead>
+        <tbody id="ads-summary"></tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;font-weight:600;color:#718096;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Daily (UTC)</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Day</th><th>Placement</th><th>Visits</th><th>Views</th><th>Clicks</th><th>Leads</th></tr></thead>
+        <tbody id="ads-daily"></tbody>
       </table>
     </div>
   </div>
@@ -685,12 +712,51 @@ async function addQuestion() {
   }
 }
 
+// ── BANNER STATS ──
+let adRows = [];
+async function loadAds() {
+  const days = document.getElementById('ads-days').value;
+  const res = await fetch(`/api/admin?action=ads&days=${days}`, {
+    headers: { 'x-admin-token': sessionStorage.getItem('irrad8u_admin') }
+  });
+  if (res.status === 401) { doLogout(); return; }
+  const data = await res.json();
+  adRows = Array.isArray(data) ? data : [];
+  renderAdStats();
+}
+
+function renderAdStats() {
+  const pct = (x, y) => y ? (100 * x / y).toFixed(1) + '%' : '-';
+  const places = ['landing', 'dashboard'];
+  const sum = {}, daily = {};
+  places.forEach(p => sum[p] = { visit: 0, view: 0, click: 0, lead: 0 });
+  adRows.forEach(r => {
+    if (!sum[r.placement]) return;
+    sum[r.placement][r.event] += r.n;
+    const k = r.day + '|' + r.placement;
+    if (!daily[k]) daily[k] = { day: r.day, placement: r.placement, visit: 0, view: 0, click: 0, lead: 0 };
+    daily[k][r.event] += r.n;
+  });
+
+  document.getElementById('ads-summary').innerHTML = places.map(p => {
+    const s = sum[p];
+    return `<tr><td>${p}</td><td>${s.visit}</td><td>${s.view}</td><td>${s.click}</td><td>${s.lead}</td>
+      <td>${pct(s.view, s.visit)}</td><td>${pct(s.click, s.view)}</td><td>${pct(s.lead, s.click)}</td></tr>`;
+  }).join('');
+
+  const rows = Object.values(daily).sort((x, y) => y.day.localeCompare(x.day) || x.placement.localeCompare(y.placement));
+  document.getElementById('ads-daily').innerHTML = rows.length
+    ? rows.map(d => `<tr><td>${d.day}</td><td>${d.placement}</td><td>${d.visit}</td><td>${d.view}</td><td>${d.click}</td><td>${d.lead}</td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;padding:30px;color:#4a5568">No banner data yet</td></tr>';
+}
+
 function showTab(name) {
   document.querySelectorAll('.tab').forEach((t,i) => {
-    t.classList.toggle('active', ['questions','flags','feedback','add'][i] === name);
+    t.classList.toggle('active', ['questions','flags','feedback','ads','add'][i] === name);
   });
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'ads') loadAds();
 }
 
 // Auto-login if session exists
