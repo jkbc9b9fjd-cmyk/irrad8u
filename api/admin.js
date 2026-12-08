@@ -138,6 +138,14 @@ module.exports = async function handler(req, res) {
     }
   }
 
+  if (req.method === 'GET' && action === 'ads') {
+    const days = Math.min(parseInt(req.query.days) || 30, 365);
+    const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+    const r = await sbFetch(`ad_daily?select=day,sponsor,placement,event,n&day=gte.${since}&order=day.desc`);
+    if (!r.ok) return res.status(500).json({ error: r.data });
+    return res.status(200).json(r.data);
+  }
+
   if (req.method === 'POST' && action === 'add') {
     const { question, option_a, option_b, option_c, option_d, answer, category, rationale, citation } = req.body;
     if (!question || !answer || !category) {
