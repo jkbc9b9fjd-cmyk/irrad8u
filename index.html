@@ -298,7 +298,7 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
       <div class="hl-big">Question Bank</div>
     </div>
     <p class="tagline">Learn by doing high-yield radiation oncology questions with detailed rationales. The bank contains <span id="landing-q-count">over 1000</span> questions, last updated <span id="landing-date"></span>, built for ABR written boards, TXIT, and MOC.</p>
-    <div class="prepare-label">Prepare for</div>
+    <div class="prepare-label">Free preparation for</div>
     <div class="exam-grid">
       <div class="exam-card"><div class="exam-icon">🎓</div><div class="exam-title">In-Training<br>Examination</div><div class="exam-desc">Benchmark your readiness. Ideal for ACR TXIT (RadOnc in-service exam).</div></div>
       <div class="exam-card"><div class="exam-icon">🛡️</div><div class="exam-title">Written Boards<br>by ABR</div><div class="exam-desc">RadOnc board review for ABR written exam. Approach ABR with confidence.</div></div>
@@ -307,8 +307,8 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
     <p style="font-family:var(--sans);font-size:12px;color:var(--ink-dim);line-height:1.6;margin-bottom:24px;text-align:center">For radiation oncology residents, students, and attendings preparing for the in-service exam, ABR written boards, and MOC.</p>
     <div class="l-auth-tabs">
       <button class="l-auth-tab active" onclick="lSwitchTab('login')">Sign in</button>
-      <button class="l-auth-tab" onclick="lSwitchTab('signup')">Create account</button>
-      <button class="l-auth-tab" onclick="lSwitchTab('guest')">Try a sample</button>
+      <button class="l-auth-tab" onclick="lSwitchTab('signup')">Free account</button>
+      <button class="l-auth-tab" onclick="lSwitchTab('guest')">Try without login</button>
     </div>
     <div id="l-login-form">
       <div class="l-field"><label>Email</label><input type="email" id="l-email" placeholder="you@example.com"></div>
@@ -322,7 +322,7 @@ body{font-family:var(--sans);background:#0d0f14;color:#e2e8f0;min-height:100vh}
       <button class="btn-submit" onclick="lDoSignup()">Create account <span class="btn-submit-star">✦</span></button>
     </div>
     <div id="l-guest-form" style="display:none">
-      <p class="guest-blurb">Try a 5-question sample without creating an account.<br><small>Progress is not saved in guest mode.</small></p>
+      <p class="guest-blurb">Try a 10-question sample without creating an account.<br><small>Progress is not saved in guest mode.</small></p>
       <button class="btn-submit" onclick="lDoGuest()">Start sample questions <span class="btn-submit-star">✦</span></button>
     </div>
     <div class="l-error" id="l-error"></div>
@@ -628,9 +628,9 @@ function renderGuestDashboard() {
   document.querySelectorAll('.section-title').forEach(el => el.style.display='none');
   document.getElementById('cat-list').style.display = 'none';
   document.getElementById('start-options').innerHTML = `
-    <div class="start-card" onclick="startQuiz('all',5,'instant')" style="grid-column:1/-1">
-      <div class="badge">5 Q · SAMPLE</div>
-      <h3>Try 5 questions</h3>
+    <div class="start-card" onclick="startQuiz('all',10,'instant')" style="grid-column:1/-1">
+      <div class="badge">10 Q · SAMPLE</div>
+      <h3>Try 10 questions</h3>
       <p>A random sample. Create a free account to unlock all questions and track progress.</p>
     </div>
     <div class="start-card" onclick="showLanding()" style="grid-column:1/-1;border-color:#4fd1c5">
