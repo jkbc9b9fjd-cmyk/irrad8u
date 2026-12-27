@@ -456,8 +456,8 @@ function renderQuestions() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td style="font-family:monospace;color:#4a5568">${q.id}</td>
-      <td class="q-text">${q.question.substring(0,120)}${q.question.length>120?'…':''}${q.is_hidden?'<span class="hidden-badge">hidden</span>':''}</td>
-      <td><span class="q-cat">${q.category||'—'}</span></td>
+      <td class="q-text">${escapeHtml(q.question.substring(0,120))}${q.question.length>120?'…':''}${q.is_hidden?'<span class="hidden-badge">hidden</span>':''}</td>
+      <td><span class="q-cat">${escapeHtml(q.category||'—')}</span></td>
       <td class="q-ans">${q.answer||'—'}</td>
       <td><span style="font-size:11px;color:${q.is_hidden?'#fc8181':'#48bb78'}">${q.is_hidden?'Hidden':'Visible'}</span></td>
       <td>
@@ -562,6 +562,11 @@ async function saveEdit() {
   }
 }
 
+// Show database text as plain text, never as HTML
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 async function loadFlags() {
   const data = await api('GET', 'flags');
   if (!data) return;
@@ -575,9 +580,9 @@ async function loadFlags() {
     div.className = 'flag-card';
     div.innerHTML = `
       <div class="flag-meta">Flag #${f.id} · ${new Date(f.created_at).toLocaleDateString()}</div>
-      <div class="flag-cat">${f.questions?.category || '—'}</div>
-      <div class="flag-question">${f.questions?.question || '(question deleted)'}</div>
-      ${f.note ? `<div class="flag-note">"${f.note}"</div>` : ''}
+      <div class="flag-cat">${escapeHtml(f.questions?.category || '—')}</div>
+      <div class="flag-question">${escapeHtml(f.questions?.question || '(question deleted)')}</div>
+      ${f.note ? `<div class="flag-note">"${escapeHtml(f.note)}"</div>` : ''}
       <div style="display:flex;gap:8px">
         <button class="btn btn-ghost btn-sm" onclick="resolveFlag(${f.id}, this)">Mark resolved</button>
         <button class="btn btn-warn btn-sm" onclick="openEditFromFlag(${f.question_id})">Edit question</button>
@@ -642,8 +647,8 @@ function renderFeedback() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td style="font-family:monospace;color:#4a5568">${r.question_id}</td>
-      <td class="q-text">${r.question.substring(0,120)}${r.question.length>120?'…':''}</td>
-      <td><span class="q-cat">${r.category}</span></td>
+      <td class="q-text">${escapeHtml(r.question.substring(0,120))}${r.question.length>120?'…':''}</td>
+      <td><span class="q-cat">${escapeHtml(r.category)}</span></td>
       <td class="fb-up">${r.up}</td>
       <td class="fb-down">${r.down}</td>
       <td class="fb-net ${netClass}">${netDisplay}</td>
